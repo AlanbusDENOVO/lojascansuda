@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lojas Cansuda | Tudo o que você precisa, se a gente tiver energia pra vender</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cansuda: {
+                            blue: '#0055FF',
+                            dark: '#0A192F',
+                            yellow: '#FFD000',
+                            coral: '#FF4757',
+                            mint: '#00D285',
+                            surface: '#F4F6FA'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'moto': 'motoMove 6s linear infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        motoMove: {
+                            '0%': { left: '10%' },
+                            '50%': { left: '55%' },
+                            '100%': { left: '10%' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F6FA;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .stripes-bg {
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.08),
+                rgba(255, 255, 255, 0.08) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cansuda-yellow selection:text-cansuda-dark">
+
+    <!-- Top Promo Ticker -->
+    <div class="bg-cansuda-dark text-white text-xs sm:text-sm py-2 px-4 text-center font-medium relative z-50">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2">
+            <span class="bg-cansuda-yellow text-cansuda-dark font-extrabold px-2 py-0.5 rounded-full text-[11px] uppercase tracking-wider">Aviso Oficial</span>
+            <span id="top-ticker-text">Carregando nível de disposição do estoque...</span>
+        </div>
+    </div>
+
+    <!-- Main Retail Header -->
+    <header class="bg-cansuda-blue text-white sticky top-0 z-40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-6">
+                
+                <!-- Brand Logo -->
+                <a href="#" onclick="resetCategoryFilter(event)" class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="bg-cansuda-yellow text-cansuda-dark w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center shadow-md group-hover:rotate-6 transition-transform">
+                        <i data-lucide="battery-low" class="w-6 h-6 sm:w-7 sm:h-7 stroke-[2.5]"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-black text-xl sm:text-2xl tracking-tight leading-none">LOJAS <span class="text-cansuda-yellow">CANSUDA</span></span>
+                        <span class="text-[10px] sm:text-xs text-blue-200 font-medium tracking-wide">O maior varejo sem pressa do Brasil</span>
+                    </div>
+                </a>
+
+                <!-- Search Bar (Desktop & Tablet) -->
+                <div class="hidden md:flex flex-1 max-w-2xl relative">
+                    <input 
+                        type="text" 
+                        id="search-input"
+                        oninput="handleSearch(this.value)"
+                        placeholder="Busque por smartphones, air fryer, sofá pra tirar cochilo..." 
+                        class="w-full bg-white text-slate-800 placeholder-slate-400 rounded-2xl py-3 pl-5 pr-12 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-cansuda-yellow/50 shadow-inner"
+                    >
+                    <button onclick="handleSearch(document.getElementById('search-input').value)" class="absolute right-2 top-1/2 -translate-y-1/2 bg-cansuda-blue hover:bg-blue-700 text-white p-2 rounded-xl transition-colors">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                    <!-- My Orders / Active Tracker Button -->
+                    <button 
+                        onclick="openOrdersModal()" 
+                        class="relative flex items-center gap-2 bg-white/10 hover:bg-white/20 active:scale-95 transition-all px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold border border-white/15"
+                    >
+                        <i data-lucide="truck" class="w-4 h-4 sm:w-5 sm:h-5 text-cansuda-yellow"></i>
+                        <span class="hidden sm:inline">Meus Pedidos</span>
+                        <span id="orders-badge" class="hidden absolute -top-1.5 -right-1.5 bg-cansuda-mint text-cansuda-dark font-black text-[11px] w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="pb-3 md:hidden">
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="search-input-mobile"
+                        oninput="handleSearch(this.value)"
+                        placeholder="O que você procura hoje?" 
+                        class="w-full bg-white text-slate-800 placeholder-slate-400 rounded-xl py-2.5 pl-4 pr-10 text-sm font-medium focus:outline-none"
+                    >
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Navigation Bar -->
+        <nav class="bg-blue-700/90 border-t border-blue-500/30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="category-pills" class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar text-xs sm:text-sm font-semibold">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- Dynamic Status Banner (Changes between 1st Visit and 2nd+ Visit) -->
+        <section id="visit-status-banner" class="rounded-3xl p-5 sm:p-7 shadow-sm border transition-all">
+            <!-- Populated dynamically by JS -->
+        </section>
+
+        <!-- Mega Hero Banner -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-cansuda-dark via-blue-950 to-cansuda-blue text-white shadow-xl stripes-bg">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-10 items-center">
+                <div class="lg:col-span-7 space-y-4 sm:space-y-5 z-10">
+                    <div class="inline-flex items-center gap-2 bg-cansuda-yellow text-cansuda-dark font-extrabold text-xs px-3.5 py-1.5 rounded-full uppercase tracking-wider shadow">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 fill-current"></i>
+                        <span>Entrega Supersônica em 4 Horas</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.1]">
+                        Preguiça de digitar endereço e cartão? <span class="text-cansuda-yellow">A gente já sabe tudo!</span>
+                    </h1>
+                    <p class="text-blue-100 text-sm sm:text-base max-w-xl leading-relaxed">
+                        Na <strong>Lojas Cansuda</strong>, você compra com 1 clique sem preencher formulário chato. E se a nossa equipe não estiver tirando um cochilo, seu pedido chega em <strong>exatas 4 horas</strong>.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <a href="#catalogo" class="bg-cansuda-yellow hover:bg-yellow-300 text-cansuda-dark font-extrabold px-6 py-3.5 rounded-2xl text-sm sm:text-base transition-all shadow-lg hover:shadow-xl active:scale-95 flex items-center gap-2">
+                            <span>Conferir Vitrine</span>
+                            <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                        </a>
+                        <button onclick="simulateRefresh()" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-5 py-3.5 rounded-2xl text-sm transition-all border border-white/20 flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>Atualizar Ofertas</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hero Featured Showcase Card -->
+                <div class="lg:col-span-5 z-10">
+                    <div id="hero-featured-card" class="bg-white text-slate-800 rounded-3xl p-5 shadow-2xl border border-white/20 relative">
+                        <!-- Injected dynamically based on stock state -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trust & Perks Strip -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3.5">
+                <div class="bg-blue-50 text-cansuda-blue p-3 rounded-xl shrink-0">
+                    <i data-lucide="clock" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xs sm:text-sm text-slate-900">Sempre em 4 Horas</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500">Nem 1 minuto a mais</p>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3.5">
+                <div class="bg-emerald-50 text-emerald-600 p-3 rounded-xl shrink-0">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xs sm:text-sm text-slate-900">Checkout Mágico™</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500">Zero digitação necessária</p>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3.5">
+                <div class="bg-amber-50 text-amber-600 p-3 rounded-xl shrink-0">
+                    <i data-lucide="credit-card" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xs sm:text-sm text-slate-900">Até 12x Sem Juros</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500">No cartão imaginário</p>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3.5">
+                <div class="bg-rose-50 text-rose-600 p-3 rounded-xl shrink-0">
+                    <i data-lucide="coffee" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xs sm:text-sm text-slate-900">Estoque Rotativo</h3>
+                    <p class="text-[11px] sm:text-xs text-slate-500">Depende do humor do galpão</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog Header & Filter Info -->
+        <section id="catalogo" class="space-y-5 pt-2">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cansuda-blue"></span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-cansuda-blue">Vitrine Oficial</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1" id="catalog-title">Todos os Produtos</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <span id="stock-summary-pill" class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 shadow-sm">
+                        Calculando estoque...
+                    </span>
+                    <label class="inline-flex items-center gap-2 bg-white border border-slate-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer shadow-sm select-none">
+                        <input type="checkbox" id="only-available-toggle" onchange="renderCatalog()" class="rounded text-cansuda-blue focus:ring-cansuda-blue w-4 h-4">
+                        <span>Mostrar só disponíveis</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <!-- Product Cards Injected Here -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="empty-state" class="hidden bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="search-x" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Nenhum produto encontrado</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">A gente até procurou, mas deu canseira. Tente limpar os filtros ou buscar outro termo.</p>
+                <button onclick="resetAllFilters()" class="mt-5 bg-cansuda-blue text-white font-bold px-5 py-2.5 rounded-xl text-sm hover:bg-blue-700 transition-colors">
+                    Limpar Filtros
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Retail Footer -->
+    <footer class="bg-cansuda-dark text-slate-300 mt-16 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="bg-cansuda-yellow text-cansuda-dark w-9 h-9 rounded-xl flex items-center justify-center">
+                            <i data-lucide="battery-low" class="w-5 h-5 stroke-[2.5]"></i>
+                        </div>
+                        <span class="font-black text-xl text-white tracking-tight">LOJAS <span class="text-cansuda-yellow">CANSUDA</span></span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        A única gigante do varejo brasileiro que assume quando está sem energia para repor as prateleiras. Mas quando vende, entrega em exatas 4 horas.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Departamentos</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="#catalogo" onclick="selectCategory('Celulares')" class="hover:text-cansuda-yellow transition-colors">Smartphones & Tablets</a></li>
+                        <li><a href="#catalogo" onclick="selectCategory('Eletrodomésticos')" class="hover:text-cansuda-yellow transition-colors">Eletrodomésticos & Air Fryers</a></li>
+                        <li><a href="#catalogo" onclick="selectCategory('Informática')" class="hover:text-cansuda-yellow transition-colors">Notebooks & Games</a></li>
+                        <li><a href="#catalogo" onclick="selectCategory('Casa & Sofá')" class="hover:text-cansuda-yellow transition-colors">Casa, Sofá & Cochilo</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Atendimento Sem Pressa</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li>SAC: 0800-CANSUDA (Atendemos se der vontade)</li>
+                        <li>Política de Entrega em 4 Horas</li>
+                        <li>Checkout Automático Telepático</li>
+                        <li>Garantia Estendida contra Preguiça</li>
+                    </ul>
+                </div>
+
+                <!-- Discreet Stock Reset Box -->
+                <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center gap-2 text-cansuda-yellow font-bold text-xs uppercase tracking-wider">
+                        <i data-lucide="package" class="w-4 h-4"></i>
+                        <span>Central do Galpão</span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Nosso centro de distribuição atualiza as prateleiras conforme a disposição da equipe ao longo do dia.
+                    </p>
+                    <div class="pt-1">
+                        <button onclick="resetVisitsToFirst()" class="w-full bg-white/5 hover:bg-white/10 text-slate-300 border border-slate-700 font-semibold py-2 px-3 rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Resetar Estoque</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© 2026 Lojas Cansuda S.A. - CNPJ 00.000.000/0001-ZZ. Todos os direitos reservados (quando acordarmos).</p>
+                <p>Site fictício criado para fins de entretenimento.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ONE-CLICK AUTO-FILL CHECKOUT                                 -->
+    <!-- ===================================================================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 transform transition-all animate-[fadeIn_0.2s_ease-out]">
+            <!-- Modal Header -->
+            <div class="bg-cansuda-blue text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-cansuda-yellow text-cansuda-dark p-1.5 rounded-xl">
+                        <i data-lucide="wand-2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base sm:text-lg leading-tight">Checkout Mágico™ 1-Clique</h3>
+                        <p class="text-[11px] text-blue-200">Zero digitação. A gente já preencheu tudo por você.</p>
+                    </div>
+                </div>
+                <button onclick="closeCheckoutModal()" class="text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-xl transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+                <!-- Selected Product Summary -->
+                <div id="checkout-product-summary" class="flex items-center gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Auto-filled Data Notice -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-800 uppercase tracking-wider">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                            Dados Preenchidos Automaticamente
+                        </span>
+                        <span class="text-[11px] font-semibold bg-emerald-200/70 text-emerald-900 px-2 py-0.5 rounded-full">Telepatia Ativa</span>
+                    </div>
+                    <p class="text-xs text-emerald-700 leading-relaxed">
+                        Como você está com preguiça de digitar (e nós também de validar formulário), puxamos seus dados diretamente da nuvem astral:
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
+                        <div class="bg-white p-2.5 rounded-xl border border-emerald-100">
+                            <span class="text-slate-400 block text-[10px] uppercase font-bold">Cliente</span>
+                            <span class="font-bold text-slate-800" id="auto-customer-name">Você Mesmo(a) da Silva</span>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-emerald-100">
+                            <span class="text-slate-400 block text-[10px] uppercase font-bold">CPF</span>
+                            <span class="font-bold text-slate-800">***.482.910-**</span>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-emerald-100 sm:col-span-2">
+                            <span class="text-slate-400 block text-[10px] uppercase font-bold">Endereço de Entrega</span>
+                            <span class="font-bold text-slate-800">Rua do Sofá Confortável, Nº 404 - Apto Preguiça, Brasil</span>
+                        </div>
+                        <div class="bg-white p-2.5 rounded-xl border border-emerald-100 sm:col-span-2 flex items-center justify-between">
+                            <div>
+                                <span class="text-slate-400 block text-[10px] uppercase font-bold">Pagamento Aprovado</span>
+                                <span class="font-bold text-slate-800">Cartão Cansuda Black •••• 4242</span>
+                            </div>
+                            <span class="bg-blue-50 text-cansuda-blue font-extrabold px-2.5 py-1 rounded-lg text-[11px]">1x sem esforço</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Guarantee Pill -->
+                <div class="flex items-center justify-between bg-amber-50 border border-amber-200 px-4 py-3 rounded-2xl">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="zap" class="w-5 h-5 text-amber-600 fill-amber-500"></i>
+                        <div>
+                            <p class="text-xs font-extrabold text-amber-900">Entrega Relâmpago Garantida</p>
+                            <p class="text-[11px] text-amber-700">Chega hoje às <strong id="checkout-eta-time">--:--</strong> (em exatas 4 horas)</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-black text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">GRÁTIS</span>
+                </div>
+
+                <!-- Confirm CTA -->
+                <button 
+                    onclick="confirmAutoPurchase()" 
+                    class="w-full bg-cansuda-mint hover:bg-emerald-400 text-cansuda-dark font-black text-base py-4 px-6 rounded-2xl shadow-lg shadow-emerald-500/25 transition-all active:scale-[0.98] flex items-center justify-center gap-2.5 cursor-pointer"
+                >
+                    <i data-lucide="check-circle" class="w-5 h-5 stroke-[2.5]"></i>
+                    <span>Confirmar Compra sem Esforço</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: FAKE LIVE ORDER TRACKER (4-HOUR COUNTDOWN)                   -->
+    <!-- ===================================================================== -->
+    <div id="tracker-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[92vh]">
+            
+            <!-- Tracker Header -->
+            <div class="bg-cansuda-dark text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="bg-cansuda-mint text-cansuda-dark p-2 rounded-xl">
+                        <i data-lucide="radar" class="w-5 h-5 stroke-[2.5]"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-black text-base sm:text-lg">Rastreador Cansuda Live™</h3>
+                            <span class="bg-cansuda-mint/20 text-cansuda-mint border border-cansuda-mint/40 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Ao Vivo</span>
+                        </div>
+                        <p class="text-xs text-slate-400" id="tracker-order-code">Pedido #CNSD-0000</p>
+                    </div>
+                </div>
+                <button onclick="closeTrackerModal()" class="text-slate-400 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-xl transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tracker Content -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5" id="tracker-content-area">
+                <!-- Populated dynamically when an order is viewed -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC                                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        // ---------------------------------------------------------------------
+        // 1. PRODUCT CATALOG DATA (12 Realistic Brazilian Retail Products)
+        // ---------------------------------------------------------------------
+        const CATALOG = [
+            {
+                id: 'prod-1',
+                name: 'Smartphone Galaxy Ultra S26 5G 512GB Câmera 200MP Titânio',
+                category: 'Celulares',
+                oldPrice: 6499.00,
+                price: 4299.00,
+                rating: 4.9,
+                reviews: 1284,
+                badge: 'Mais Desejado',
+                icon: 'smartphone',
+                color: 'from-blue-600 to-indigo-800',
+                emoji: '📱'
+            },
+            {
+                id: 'prod-2',
+                name: 'Fritadeira Elétrica Air Fryer Oven 12L Digital Inox Antiaderente',
+                category: 'Eletrodomésticos',
+                oldPrice: 899.90,
+                price: 479.90,
+                rating: 4.8,
+                reviews: 3420,
+                badge: 'Salva-Jantar',
+                icon: 'flame',
+                color: 'from-slate-700 to-slate-900',
+                emoji: '🍟'
+            },
+            {
+                id: 'prod-3',
+                name: 'Smart TV QLED 65" 4K UHD 144Hz Modo Cinema & Cochilo',
+                category: 'Eletrodomésticos',
+                oldPrice: 4999.00,
+                price: 3199.00,
+                rating: 4.9,
+                reviews: 892,
+                badge: 'Tela Gigante',
+                icon: 'tv',
+                color: 'from-cyan-600 to-blue-900',
+                emoji: '📺'
+            },
+            {
+                id: 'prod-4',
+                name: 'Notebook Gamer Nitro V15 RTX 4060 16GB RAM SSD 1TB',
+                category: 'Informática',
+                oldPrice: 6899.00,
+                price: 5199.00,
+                rating: 4.7,
+                reviews: 615,
+                badge: 'Super Máquina',
+                icon: 'laptop',
+                color: 'from-rose-600 to-slate-900',
+                emoji: '💻'
+            },
+            {
+                id: 'prod-5',
+                name: 'Sofá Retrátil e Reclinável 3 Lugares Suede Veludo Nuvem',
+                category: 'Casa & Sofá',
+                oldPrice: 2899.00,
+                price: 1649.00,
+                rating: 5.0,
+                reviews: 2150,
+                badge: 'Favorito do CEO',
+                icon: 'armchair',
+                color: 'from-amber-600 to-stone-800',
+                emoji: '🛋️'
+            },
+            {
+                id: 'prod-6',
+                name: 'Fone de Ouvido Bluetooth Cancelamento de Ruído Pro Max',
+                category: 'Áudio',
+                oldPrice: 1499.00,
+                price: 799.00,
+                rating: 4.8,
+                reviews: 1740,
+                badge: 'Silêncio Total',
+                icon: 'headphones',
+                color: 'from-violet-600 to-purple-950',
+                emoji: '🎧'
+            },
+            {
+                id: 'prod-7',
+                name: 'Cafeteira Expresso Automática 19 Bar com Moedor Integrado',
+                category: 'Eletrodomésticos',
+                oldPrice: 2199.00,
+                price: 1389.00,
+                rating: 4.9,
+                reviews: 940,
+                badge: 'Energia Pura',
+                icon: 'coffee',
+                color: 'from-amber-700 to-yellow-950',
+                emoji: '☕'
+            },
+            {
+                id: 'prod-8',
+                name: 'Console PlayStation 5 Slim 1TB + 2 Controles Sem Fio',
+                category: 'Informática',
+                oldPrice: 4499.00,
+                price: 3599.00,
+                rating: 5.0,
+                reviews: 4120,
+                badge: 'Fim de Semana',
+                icon: 'gamepad-2',
+                color: 'from-blue-500 to-indigo-950',
+                emoji: '🎮'
+            },
+            {
+                id: 'prod-9',
+                name: 'Robô Aspirador Inteligente Mapeamento Laser Passa Pano',
+                category: 'Casa & Sofá',
+                oldPrice: 1899.00,
+                price: 1099.00,
+                rating: 4.7,
+                reviews: 1580,
+                badge: 'Trabalha por Você',
+                icon: 'disc',
+                color: 'from-teal-600 to-emerald-950',
+                emoji: '🤖'
+            },
+            {
+                id: 'prod-10',
+                name: 'iPhone 16 Pro 256GB Titânio Natural Tela Super Retina',
+                category: 'Celulares',
+                oldPrice: 8299.00,
+                price: 6799.00,
+                rating: 4.9,
+                reviews: 2890,
+                badge: 'Top de Linha',
+                icon: 'smartphone',
+                color: 'from-zinc-600 to-neutral-900',
+                emoji: '🍏'
+            },
+            {
+                id: 'prod-11',
+                name: 'Caixa de Som Boombox 3 Wi-Fi Bluetooth à Prova D’água',
+                category: 'Áudio',
+                oldPrice: 2599.00,
+                price: 1799.00,
+                rating: 4.9,
+                reviews: 1120,
+                badge: 'Grave Absurdo',
+                icon: 'speaker',
+                color: 'from-orange-600 to-red-950',
+                emoji: '🔊'
+            },
+            {
+                id: 'prod-12',
+                name: 'Cadeira Ergonomica Presidente Mesh com Apoio para Pés',
+                category: 'Casa & Sofá',
+                oldPrice: 1399.00,
+                price: 749.00,
+                rating: 4.8,
+                reviews: 980,
+                badge: 'Home Office',
+                icon: 'briefcase',
+                color: 'from-sky-600 to-slate-900',
+                emoji: '💺'
+            }
+        ];
+
+        const CATEGORIES = ['Todos', 'Celulares', 'Eletrodomésticos', 'Informática', 'Casa & Sofá', 'Áudio'];
+
+        // ---------------------------------------------------------------------
+        // 2. STATE MANAGEMENT & LOCALSTORAGE VISIT PERSISTENCE
+        // ---------------------------------------------------------------------
+        const STORAGE_KEYS = {
+            VISIT_COUNT: 'lojas_cansuda_visit_count_v1',
+            AVAILABLE_IDS: 'lojas_cansuda_available_ids_v1',
+            ORDERS: 'lojas_cansuda_orders_v1'
+        };
+
+        let state = {
+            visitCount: 1,
+            availableIds: [],
+            selectedCategory: 'Todos',
+            searchQuery: '',
+            selectedProductForCheckout: null,
+            orders: [],
+            activeOrderId: null,
+            countdownInterval: null
+        };
+
+        function initStore() {
+            // Increment visit count on every page load
+            let storedVisits = parseInt(localStorage.getItem(STORAGE_KEYS.VISIT_COUNT) || '0', 10);
+            storedVisits += 1;
+            localStorage.setItem(STORAGE_KEYS.VISIT_COUNT, storedVisits.toString());
+            state.visitCount = storedVisits;
+
+            // Load existing orders if any
+            try {
+                const savedOrders = JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+                state.orders = Array.isArray(savedOrders) ? savedOrders : [];
+            } catch (e) {
+                state.orders = [];
+            }
+
+            // Determine stock availability based on visitCount
+            if (state.visitCount === 1) {
+                // FIRST VISIT: Everything is SOLD OUT!
+                state.availableIds = [];
+                localStorage.setItem(STORAGE_KEYS.AVAILABLE_IDS, JSON.stringify([]));
+            } else {
+                // SECOND VISIT & BEYOND: Select a random subset of 6 to 8 products to put for sale!
+                state.availableIds = pickRandomAvailableProducts();
+                localStorage.setItem(STORAGE_KEYS.AVAILABLE_IDS, JSON.stringify(state.availableIds));
+            }
+
+            updateUI();
+        }
+
+        function pickRandomAvailableProducts() {
+            const shuffled = [...CATALOG].sort(() => Math.random() - 0.5);
+            // Pick between 6 and 8 products to be available
+            const count = Math.floor(Math.random() * 3) + 6;
+            return shuffled.slice(0, count).map(p => p.id);
+        }
+
+        // Simulation helpers for footer / hero buttons
+        function resetVisitsToFirst() {
+            localStorage.setItem(STORAGE_KEYS.VISIT_COUNT, '0');
+            localStorage.removeItem(STORAGE_KEYS.AVAILABLE_IDS);
+            initStore();
+            showToast('Estoque resetado! Todas as prateleiras voltaram a ficar esgotadas.', 'warning');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function simulateRefresh() {
+            initStore();
+            if (state.availableIds.length > 0) {
+                showToast(`Vitrine atualizada! ${state.availableIds.length} ofertas disponíveis para envio imediato.`, 'success');
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. UI RENDERING FUNCTIONS
+        // ---------------------------------------------------------------------
+        function formatBRL(value) {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function updateUI() {
+            // Update orders badge
+            const badge = document.getElementById('orders-badge');
+            if (state.orders.length > 0) {
+                badge.textContent = state.orders.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            renderTopTicker();
+            renderVisitBanner();
+            renderHeroFeaturedCard();
+            renderCategories();
+            renderCatalog();
+            lucide.createIcons();
+        }
+
+        function renderTopTicker() {
+            const ticker = document.getElementById('top-ticker-text');
+            if (state.availableIds.length === 0) {
+                ticker.innerHTML = 'Alta demanda hoje: nossa equipe está descansando e <strong>todos os itens do catálogo estão temporariamente esgotados</strong>.';
+            } else {
+                ticker.innerHTML = `Reposição relâmpago concluída: <strong>${state.availableIds.length} produtos selecionados</strong> com entrega garantida em 4 horas!`;
+            }
+        }
+
+        function renderVisitBanner() {
+            const banner = document.getElementById('visit-status-banner');
+            if (state.availableIds.length === 0) {
+                banner.className = 'rounded-3xl p-5 sm:p-7 shadow-sm border bg-amber-50 border-amber-300 text-amber-950';
+                banner.innerHTML = `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-amber-400/30 text-amber-800 p-3.5 rounded-2xl shrink-0">
+                                <i data-lucide="moon" class="w-7 h-7"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="inline-flex items-center gap-2 bg-amber-200/80 text-amber-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                                    <span>Estoque Indisponível no Momento</span>
+                                </div>
+                                <h2 class="text-lg sm:text-xl font-black text-amber-950">
+                                    Poxa, hoje a gente cansou de repor as prateleiras... 😴
+                                </h2>
+                                <p class="text-xs sm:text-sm text-amber-800 max-w-2xl leading-relaxed">
+                                    No momento, <strong>todos os produtos do catálogo estão esgotados</strong> porque a equipe do galpão tirou uma pausa estratégica. Tente atualizar a vitrine mais tarde para conferir novas reposições.
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="simulateRefresh()" class="shrink-0 bg-amber-900 hover:bg-amber-950 text-white font-bold px-5 py-3.5 rounded-2xl text-xs sm:text-sm transition-all shadow flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            <span>Verificar Reposição</span>
+                        </button>
+                    </div>
+                `;
+            } else {
+                banner.className = 'rounded-3xl p-5 sm:p-7 shadow-sm border bg-emerald-50 border-emerald-200 text-emerald-950';
+                banner.innerHTML = `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-emerald-500/20 text-emerald-700 p-3.5 rounded-2xl shrink-0">
+                                <i data-lucide="party-popper" class="w-7 h-7"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="inline-flex items-center gap-2 bg-emerald-200/80 text-emerald-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                                    <span>Lote Especial Liberado</span>
+                                </div>
+                                <h2 class="text-lg sm:text-xl font-black text-emerald-950">
+                                    Separamos ${state.availableIds.length} produtos selecionados pra você aproveitar agora!
+                                </h2>
+                                <p class="text-xs sm:text-sm text-emerald-800 max-w-2xl leading-relaxed">
+                                    O restante do galpão segue esgotado por falta de energia da equipe, mas os itens disponíveis contam com <strong>Checkout Automático</strong> e chegam na sua casa em <strong>exatas 4 horas</strong>.
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="filterOnlyAvailableNow()" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3.5 rounded-2xl text-xs sm:text-sm transition-all shadow flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Ver os ${state.availableIds.length} Disponíveis</span>
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderHeroFeaturedCard() {
+            const container = document.getElementById('hero-featured-card');
+            // Pick first available product if any, otherwise first product as sold out
+            const targetProduct = state.availableIds.length > 0
+                ? CATALOG.find(p => p.id === state.availableIds[0])
+                : CATALOG[0];
+            
+            const isAvailable = state.availableIds.includes(targetProduct.id);
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${isAvailable ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                        ${isAvailable ? '⚡ Oferta Relâmpago Liberada' : '💤 Destaque Indisponível'}
+                    </span>
+                    <span class="text-xs font-bold text-slate-400">${targetProduct.category}</span>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br ${targetProduct.color} flex items-center justify-center text-4xl sm:text-5xl shadow-inner shrink-0 ${!isAvailable ? 'grayscale opacity-60' : ''}">
+                        ${targetProduct.emoji}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h3 class="font-bold text-sm sm:text-base text-slate-900 line-clamp-2 leading-snug">${targetProduct.name}</h3>
+                        <div class="mt-2">
+                            <span class="text-xs text-slate-400 line-through block">${formatBRL(targetProduct.oldPrice)}</span>
+                            <span class="text-xl sm:text-2xl font-black ${isAvailable ? 'text-cansuda-blue' : 'text-slate-400'}">${formatBRL(targetProduct.price)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                    ${isAvailable ? `
+                        <button onclick="openCheckoutModal('${targetProduct.id}')" class="w-full bg-cansuda-blue hover:bg-blue-700 text-white font-extrabold py-3 px-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 cursor-pointer">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            <span>Comprar com 1 Clique (Chega em 4h)</span>
+                        </button>
+                    ` : `
+                        <button disabled class="w-full bg-slate-200 text-slate-500 font-extrabold py-3 px-4 rounded-xl text-sm cursor-not-allowed flex items-center justify-center gap-2">
+                            <i data-lucide="ban" class="w-4 h-4"></i>
+                            <span>ESGOTADO NO MOMENTO</span>
+                        </button>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('category-pills');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const active = state.selectedCategory === cat;
+                return `
+                    <button 
+                        onclick="selectCategory('${cat}')"
+                        class="px-4 py-1.5 rounded-full whitespace-nowrap transition-all cursor-pointer ${
+                            active 
+                            ? 'bg-cansuda-yellow text-cansuda-dark font-extrabold shadow-sm' 
+                            : 'text-blue-100 hover:bg-white/10 hover:text-white'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-state');
+            const onlyAvailable = document.getElementById('only-available-toggle').checked;
+
+            // Filter products
+            let filtered = CATALOG.filter(product => {
+                const matchesCategory = state.selectedCategory === 'Todos' || product.category === state.selectedCategory;
+                const matchesSearch = product.name.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+                                      product.category.toLowerCase().includes(state.searchQuery.toLowerCase());
+                const isAvailable = state.availableIds.includes(product.id);
+                const matchesAvail = !onlyAvailable || isAvailable;
+                return matchesCategory && matchesSearch && matchesAvail;
+            });
+
+            // Sort available items first on 2nd+ visits so user sees them immediately
+            filtered.sort((a, b) => {
+                const aAvail = state.availableIds.includes(a.id) ? 1 : 0;
+                const bAvail = state.availableIds.includes(b.id) ? 1 : 0;
+                return bAvail - aAvail;
+            });
+
+            // Update header labels
+            document.getElementById('catalog-title').textContent = 
+                state.selectedCategory === 'Todos' ? 'Vitrine Completa Lojas Cansuda' : state.selectedCategory;
+            
+            const availCount = filtered.filter(p => state.availableIds.includes(p.id)).length;
+            document.getElementById('stock-summary-pill').innerHTML = 
+                availCount > 0 
+                ? `<span class="text-emerald-600 font-extrabold">${availCount} disponíveis</span> de ${filtered.length} itens`
+                : `<span class="text-rose-600 font-extrabold">0 disponíveis</span> (${filtered.length} esgotados)`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(product => {
+                const isAvailable = state.availableIds.includes(product.id);
+                const discountPercent = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+                const installment = formatBRL(product.price / 10);
+
+                return `
+                    <article class="group bg-white rounded-3xl border ${isAvailable ? 'border-slate-200/90 hover:border-cansuda-blue/50 hover:shadow-xl' : 'border-slate-200/60 opacity-85'} overflow-hidden flex flex-col justify-between transition-all duration-300 relative">
+                        
+                        <!-- Top Badges -->
+                        <div class="p-4 pb-0 flex items-center justify-between gap-2 z-10">
+                            ${isAvailable ? `
+                                <span class="bg-cansuda-mint/15 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                                    -${discountPercent}% OFF
+                                </span>
+                                <span class="bg-blue-50 text-cansuda-blue text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                                    <i data-lucide="zap" class="w-3 h-3 fill-current"></i> 4h
+                                </span>
+                            ` : `
+                                <span class="bg-slate-800 text-white text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                                    ESGOTADO
+                                </span>
+                                <span class="text-[11px] font-semibold text-slate-400">${product.category}</span>
+                            `}
+                        </div>
+
+                        <!-- Visual Artwork Area -->
+                        <div class="px-5 pt-4 pb-2 relative">
+                            <div class="h-44 rounded-2xl bg-gradient-to-br ${product.color} flex flex-col items-center justify-center relative overflow-hidden ${!isAvailable ? 'grayscale opacity-50' : 'group-hover:scale-[1.02] transition-transform duration-300'}">
+                                <span class="text-6xl drop-shadow-md select-none">${product.emoji}</span>
+                                <span class="mt-2 text-[11px] font-bold text-white/80 bg-black/25 px-3 py-0.5 rounded-full backdrop-blur-xs">
+                                    ${product.badge}
+                                </span>
+                            </div>
+
+                            ${!isAvailable ? `
+                                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <div class="bg-slate-900/85 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-xl border border-white/15 shadow-lg -rotate-6 tracking-widest uppercase">
+                                        Sem Estoque Hoje
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Product Info -->
+                        <div class="p-5 pt-2 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-center gap-1 text-amber-400 text-xs font-bold mb-1">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                                    <span class="text-slate-700">${product.rating.toFixed(1)}</span>
+                                    <span class="text-slate-400 font-normal">(${product.reviews})</span>
+                                </div>
+                                <h3 class="font-bold text-sm sm:text-[15px] text-slate-800 line-clamp-2 leading-snug group-hover:text-cansuda-blue transition-colors">
+                                    ${product.name}
+                                </h3>
+                            </div>
+
+                            <!-- Pricing & CTA -->
+                            <div class="space-y-3 pt-2 border-t border-slate-100">
+                                <div>
+                                    <span class="text-xs text-slate-400 line-through block">${formatBRL(product.oldPrice)}</span>
+                                    <div class="flex items-baseline gap-1.5">
+                                        <span class="text-xl sm:text-2xl font-black ${isAvailable ? 'text-slate-900' : 'text-slate-400'}">
+                                            ${formatBRL(product.price)}
+                                        </span>
+                                        <span class="text-[11px] font-bold text-emerald-600">no Pix</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">
+                                        ou <strong>10x de ${installment}</strong> sem juros
+                                    </p>
+                                </div>
+
+                                ${isAvailable ? `
+                                    <button 
+                                        onclick="openCheckoutModal('${product.id}')" 
+                                        class="w-full bg-cansuda-blue hover:bg-blue-700 active:scale-[0.98] text-white font-extrabold py-3 px-4 rounded-2xl text-sm transition-all shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 cursor-pointer"
+                                    >
+                                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                                        <span>Comprar Agora</span>
+                                    </button>
+                                ` : `
+                                    <button 
+                                        disabled 
+                                        class="w-full bg-slate-100 text-slate-400 font-extrabold py-3 px-4 rounded-2xl text-sm cursor-not-allowed border border-slate-200/80 flex items-center justify-center gap-2"
+                                    >
+                                        <i data-lucide="clock" class="w-4 h-4"></i>
+                                        <span>ESGOTADO</span>
+                                    </button>
+                                `}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. FILTER & SEARCH HANDLERS
+        // ---------------------------------------------------------------------
+        function selectCategory(category) {
+            state.selectedCategory = category;
+            renderCategories();
+            renderCatalog();
+        }
+
+        function resetCategoryFilter(e) {
+            if (e) e.preventDefault();
+            resetAllFilters();
+        }
+
+        function resetAllFilters() {
+            state.selectedCategory = 'Todos';
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-input-mobile').value = '';
+            document.getElementById('only-available-toggle').checked = false;
+            renderCategories();
+            renderCatalog();
+        }
+
+        function handleSearch(val) {
+            state.searchQuery = val;
+            document.getElementById('search-input').value = val;
+            document.getElementById('search-input-mobile').value = val;
+            renderCatalog();
+        }
+
+        function filterOnlyAvailableNow() {
+            const toggle = document.getElementById('only-available-toggle');
+            toggle.checked = true;
+            renderCatalog();
+            document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. ONE-CLICK AUTO-FILL CHECKOUT LOGIC
+        // ---------------------------------------------------------------------
+        function openCheckoutModal(productId) {
+            const product = CATALOG.find(p => p.id === productId);
+            if (!product || !state.availableIds.includes(productId)) return;
+
+            state.selectedProductForCheckout = product;
+
+            // Calculate exact arrival time (Now + 4 hours)
+            const etaDate = new Date(Date.now() + 4 * 60 * 60 * 1000);
+            const etaFormatted = etaDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('checkout-eta-time').textContent = etaFormatted;
+
+            // Populate product summary
+            document.getElementById('checkout-product-summary').innerHTML = `
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${product.color} flex items-center justify-center text-3xl shrink-0">
+                    ${product.emoji}
+                </div>
+                <div class="min-w-0 flex-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-cansuda-blue">${product.category}</span>
+                    <h4 class="font-bold text-sm text-slate-900 line-clamp-2 leading-snug">${product.name}</h4>
+                    <div class="flex items-center justify-between mt-1">
+                        <span class="font-black text-base text-slate-900">${formatBRL(product.price)}</span>
+                        <span class="text-[11px] font-semibold text-slate-500">Qtd: 1</span>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmAutoPurchase() {
+            const product = state.selectedProductForCheckout;
+            if (!product) return;
+
+            const now = Date.now();
+            const fourHoursMs = 4 * 60 * 60 * 1000;
+            const orderId = 'CNSD-' + Math.floor(100000 + Math.random() * 900000);
+
+            const newOrder = {
+                id: orderId,
+                product: product,
+                createdAt: now,
+                etaTimestamp: now + fourHoursMs,
+                simulatedBoostMs: 0 // Used if user clicks "Acelerar tempo" just for fun
+            };
+
+            state.orders.unshift(newOrder);
+            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+
+            // Update badge
+            const badge = document.getElementById('orders-badge');
+            badge.textContent = state.orders.length;
+            badge.classList.remove('hidden');
+
+            closeCheckoutModal();
+            showToast(`Pedido ${orderId} aprovado sem você digitar uma letra!`, 'success');
+            openTrackerForOrder(orderId);
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. FAKE LIVE ORDER TRACKER (ALWAYS 4 HOURS DELIVERY)
+        // ---------------------------------------------------------------------
+        function openOrdersModal() {
+            if (state.orders.length === 0) {
+                showToast('Você ainda não fez nenhum pedido. Aproveite quando o estoque acordar!', 'info');
+                return;
+            }
+            openTrackerForOrder(state.orders[0].id);
+        }
+
+        function openTrackerForOrder(orderId) {
+            state.activeOrderId = orderId;
+            const modal = document.getElementById('tracker-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            renderTrackerView();
+
+            if (state.countdownInterval) clearInterval(state.countdownInterval);
+            state.countdownInterval = setInterval(() => {
+                updateLiveCountdownOnly();
+            }, 1000);
+        }
+
+        function closeTrackerModal() {
+            const modal = document.getElementById('tracker-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (state.countdownInterval) {
+                clearInterval(state.countdownInterval);
+                state.countdownInterval = null;
+            }
+        }
+
+        function boostOrderTime(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+            // Advance simulated progress by 1 hour each click
+            order.simulatedBoostMs += 60 * 60 * 1000;
+            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+            renderTrackerView();
+            showToast('Velocidade do motoboy aumentada! (Mas a promessa oficial segue 4h)', 'info');
+        }
+
+        function getOrderTimingInfo(order) {
+            const totalDuration = 4 * 60 * 60 * 1000; // 4 hours in ms
+            const elapsedReal = Date.now() - order.createdAt;
+            const effectiveElapsed = Math.min(totalDuration, elapsedReal + (order.simulatedBoostMs || 0));
+            const remainingMs = Math.max(0, totalDuration - effectiveElapsed);
+            const progressPercent = Math.min(100, Math.max(4, Math.round((effectiveElapsed / totalDuration) * 100)));
+
+            const hours = Math.floor(remainingMs / (1000 * 60 * 60));
+            const minutes = Math.floor((remainingMs % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((remainingMs % (1000 * 60)) / 1000);
+
+            const formattedCountdown = [
+                String(hours).padStart(2, '0'),
+                String(minutes).padStart(2, '0'),
+                String(seconds).padStart(2, '0')
+            ].join(':');
+
+            const exactArrivalDate = new Date(order.etaTimestamp);
+            const exactArrivalStr = exactArrivalDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            return {
+                remainingMs,
+                progressPercent,
+                formattedCountdown,
+                exactArrivalStr,
+                effectiveElapsed
+            };
+        }
+
+        function updateLiveCountdownOnly() {
+            const order = state.orders.find(o => o.id === state.activeOrderId);
+            if (!order) return;
+            const info = getOrderTimingInfo(order);
+            const timerEl = document.getElementById('live-countdown-clock');
+            if (timerEl) {
+                timerEl.textContent = info.formattedCountdown;
+            }
+        }
+
+        function renderTrackerView() {
+            const order = state.orders.find(o => o.id === state.activeOrderId) || state.orders[0];
+            if (!order) return;
+
+            document.getElementById('tracker-order-code').textContent = `Pedido #${order.id} • Previsão exata: ${getOrderTimingInfo(order).exactArrivalStr}`;
+            const info = getOrderTimingInfo(order);
+
+            // Determine active step based on progress
+            let currentStep = 1;
+            if (info.progressPercent >= 100) currentStep = 4;
+            else if (info.progressPercent >= 50) currentStep = 3;
+            else if (info.progressPercent >= 20) currentStep = 2;
+
+            // Order switcher if user bought multiple items
+            const orderSwitcherHTML = state.orders.length > 1 ? `
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    ${state.orders.map(o => `
+                        <button 
+                            onclick="openTrackerForOrder('${o.id}')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-all cursor-pointer ${
+                                o.id === order.id 
+                                ? 'bg-cansuda-blue text-white border-cansuda-blue' 
+                                : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200'
+                            }"
+                        >
+                            #${o.id} (${o.product.emoji})
+                        </button>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            const steps = [
+                {
+                    num: 1,
+                    title: 'Pedido aprovado sem você digitar nada',
+                    desc: 'Nossa IA telepática validou seu cartão imaginário em 0,2 segundos.',
+                    time: new Date(order.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+                },
+                {
+                    num: 2,
+                    title: 'Separado no estoque com muita preguiça',
+                    desc: 'Um estoquista bocejou, colocou seu produto na caixa e colou a etiqueta.',
+                    time: 'Em andamento'
+                },
+                {
+                    num: 3,
+                    title: 'Motoboy Supersônico saiu para entrega',
+                    desc: 'Entregador Jubileu está cortando o trânsito usando atalhos quânticos.',
+                    time: 'Rota ativa'
+                },
+                {
+                    num: 4,
+                    title: 'Entrega garantida em exatas 4 horas',
+                    desc: `Chegada cravada às ${info.exactArrivalStr} na Rua do Sofá Confortável, 404.`,
+                    time: info.exactArrivalStr
+                }
+            ];
+
+            document.getElementById('tracker-content-area').innerHTML = `
+                ${orderSwitcherHTML}
+
+                <!-- Big 4-Hour Guarantee Countdown Card -->
+                <div class="bg-gradient-to-br from-cansuda-blue to-indigo-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg relative overflow-hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 bg-cansuda-yellow text-cansuda-dark text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                Promessa Cansuda 4H
+                            </span>
+                            <h4 class="text-lg sm:text-xl font-black mt-2">
+                                ${info.remainingMs === 0 ? 'Chegou na sua porta! 🎉' : `Chega hoje às ${info.exactArrivalStr}`}
+                            </h4>
+                            <p class="text-xs text-blue-200 mt-0.5">
+                                Tempo restante garantido para entrega:
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-950/40 backdrop-blur-md border border-white/15 px-5 py-3 rounded-2xl text-center">
+                            <span id="live-countdown-clock" class="font-mono text-2xl sm:text-3xl font-black text-cansuda-yellow tracking-wider">
+                                ${info.formattedCountdown}
+                            </span>
+                            <span class="block text-[10px] text-blue-200 uppercase tracking-widest mt-0.5">Horas : Min : Seg</span>
+                        </div>
+                    </div>
+
+                    <!-- Fake Live Animated Map Route -->
+                    <div class="mt-6 bg-slate-950/35 rounded-2xl p-4 border border-white/10">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-blue-200 mb-3">
+                            <span class="flex items-center gap-1"><i data-lucide="warehouse" class="w-3.5 h-3.5 text-cansuda-yellow"></i> Galpão Cansuda</span>
+                            <span class="text-cansuda-mint">${info.progressPercent}% do trajeto</span>
+                            <span class="flex items-center gap-1"><i data-lucide="home" class="w-3.5 h-3.5 text-cansuda-mint"></i> Seu Sofá</span>
+                        </div>
+
+                        <div class="relative h-3 bg-white/15 rounded-full overflow-visible">
+                            <div class="h-full bg-gradient-to-r from-cansuda-yellow to-cansuda-mint rounded-full transition-all duration-500" style="width: ${info.progressPercent}%"></div>
+                            <!-- Moving Scooter Marker -->
+                            <div class="absolute -top-3.5 -translate-x-1/2 transition-all duration-500 bg-white text-cansuda-dark w-9 h-9 rounded-full shadow-lg flex items-center justify-center text-base border-2 border-cansuda-mint" style="left: ${info.progressPercent}%">
+                                🛵
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Mini Card -->
+                <div class="flex items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-2xl">${order.product.emoji}</span>
+                        <div class="min-w-0">
+                            <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">${order.product.name}</p>
+                            <p class="text-[11px] text-slate-500">Pago via Checkout Mágico™ • ${formatBRL(order.product.price)}</p>
+                        </div>
+                    </div>
+                    <button onclick="boostOrderTime('${order.id}')" class="shrink-0 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold px-3 py-2 rounded-xl text-[11px] transition-colors flex items-center gap-1.5 cursor-pointer" title="Avançar 1h na simulação">
+                        <i data-lucide="fast-forward" class="w-3.5 h-3.5 text-cansuda-blue"></i>
+                        <span>Acelerar +1h</span>
+                    </button>
+                </div>
+
+                <!-- 4-Step Timeline -->
+                <div class="space-y-3 pt-1">
+                    <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Linha do Tempo do Rastreio</h5>
+                    <div class="space-y-3">
+                        ${steps.map(step => {
+                            const done = currentStep >= step.num;
+                            const active = currentStep === step.num;
+                            return `
+                                <div class="flex items-start gap-3.5 p-3 rounded-2xl border ${active ? 'bg-blue-50/70 border-cansuda-blue/30' : done ? 'bg-white border-slate-200/80' : 'bg-slate-50/60 border-slate-100 opacity-60'}">
+                                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 mt-0.5 ${
+                                        done ? 'bg-cansuda-mint text-cansuda-dark' : 'bg-slate-200 text-slate-500'
+                                    }">
+                                        ${done ? '✓' : step.num}
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <h6 class="font-bold text-xs sm:text-sm text-slate-900">${step.title}</h6>
+                                            <span class="text-[11px] font-bold text-slate-400 shrink-0">${step.time}</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${step.desc}</p>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+
+            lucide.createIcons();
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. TOAST NOTIFICATIONS
+        // ---------------------------------------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-900 text-white border-emerald-500',
+                warning: 'bg-amber-900 text-white border-amber-500',
+                info: 'bg-cansuda-dark text-white border-blue-500'
+            };
+
+            toast.className = `${styles[type] || styles.info} border-l-4 px-4 py-3.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold max-w-sm pointer-events-auto flex items-center gap-2.5 transition-all duration-300`;
+            toast.innerHTML = `<span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initStore);
+    </script>
+</body>
+</html>
